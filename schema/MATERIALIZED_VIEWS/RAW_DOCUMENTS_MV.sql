@@ -1,0 +1,28 @@
+--------------------------------------------------------
+--  DDL for Materialized View RAW_DOCUMENTS_MV
+--------------------------------------------------------
+
+  CREATE MATERIALIZED VIEW "PROCESS_DOCUMENTS_SCH"."RAW_DOCUMENTS_MV" ("ID", "PRODUCT_ID", "NAME", "DOC_TYPE", "ORIGINAL_URL", "RELATIVE_URL", "ABSOLUTE_URL", "FILE_EXTENSION")
+  ORGANIZATION HEAP PCTFREE 10 PCTUSED 40 INITRANS 1 MAXTRANS 255 
+ NOCOMPRESS LOGGING
+  STORAGE(INITIAL 65536 NEXT 1048576 MINEXTENTS 1 MAXEXTENTS 2147483645
+  PCTINCREASE 0 FREELISTS 1 FREELIST GROUPS 1
+  BUFFER_POOL DEFAULT FLASH_CACHE DEFAULT CELL_FLASH_CACHE DEFAULT)
+  TABLESPACE "SYSTEM" 
+  BUILD IMMEDIATE
+  USING INDEX 
+  REFRESH FORCE ON DEMAND
+  USING DEFAULT LOCAL ROLLBACK SEGMENT
+  USING ENFORCED CONSTRAINTS DISABLE ON QUERY COMPUTATION DISABLE QUERY REWRITE
+  AS select
+    id
+    , product_id
+    , name
+    , doc_type
+    , original_url
+    , pdf relative_url
+    , generate_document_absolute_url(pdf) absolute_url
+    , extract_file_extension_from_document_url(pdf) file_extension
+from raw_documents;
+
+   COMMENT ON MATERIALIZED VIEW "PROCESS_DOCUMENTS_SCH"."RAW_DOCUMENTS_MV"  IS 'snapshot table for snapshot PROCESS_DOCUMENTS_SCH.RAW_DOCUMENTS_MV';
